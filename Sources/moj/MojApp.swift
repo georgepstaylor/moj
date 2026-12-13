@@ -9,7 +9,7 @@ struct MojApp: App {
         MenuBarExtra {
             MenuContent(appState: delegate.appState, updates: delegate.updateState)
         } label: {
-            Image(systemName: "face.smiling")
+            MenuBarLabel(appState: delegate.appState)
         }
 
         Settings {

@@ -193,15 +193,16 @@ final class AutocompleteController {
     private func insert(_ emoji: Emoji) {
         store.recordUse(emoji)
         let typed = Preferences.trigger + query
+        let text = Preferences.skinTone.apply(to: emoji.char)
         let usePaste = Preferences.usePaste
         if let active = activeTrigger() { buffer.removeSubrange(active.index...) }
-        buffer.append(contentsOf: emoji.char)
+        buffer.append(contentsOf: text)
         dismissedAt = nil
         query = ""
         hidePanel()
         // Run after the current event has been swallowed.
         DispatchQueue.main.async {
-            Inserter.replace(typed: typed, with: emoji.char, usePaste: usePaste)
+            Inserter.replace(typed: typed, with: text, usePaste: usePaste)
         }
     }
 

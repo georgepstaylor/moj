@@ -6,7 +6,8 @@ struct Emoji: Identifiable, Hashable {
     var id: String { shortcode }
 }
 
-/// Emoji database built from Unicode character names plus common Slack/GitHub style aliases.
+/// Emoji database built from Unicode character names, the full list in EmojiData (flags, keycaps,
+/// combined emoji, Slack and GitHub names) and a few aliases of our own.
 final class EmojiStore {
     static let shared = EmojiStore()
 
@@ -33,6 +34,17 @@ final class EmojiStore {
                 let char = props.isEmojiPresentation ? String(scalar) : String(scalar) + "\u{FE0F}"
                 let code = Self.shortcode(from: name)
                 if dict[code] == nil { dict[code] = char }
+            }
+        }
+        let system = ProcessInfo.processInfo
+        for set in EmojiData.sets {
+            let needed = OperatingSystemVersion(majorVersion: set.major, minorVersion: set.minor, patchVersion: 0)
+            guard system.isOperatingSystemAtLeast(needed) else { continue }
+            for line in set.lines.split(separator: "\n") {
+                let parts = line.split(separator: " ")
+                for code in parts.dropFirst() where dict[String(code)] == nil {
+                    dict[String(code)] = String(parts[0])
+                }
             }
         }
         for (code, char) in Self.aliases {
@@ -127,6 +139,7 @@ final class EmojiStore {
         ("hugs", "🤗"), ("hugging", "🤗"), ("partying_face", "🥳"), ("party", "🥳"), ("pleading", "🥺"),
         ("melting_face", "🫠"), ("salute", "🫡"), ("see_no_evil", "🙈"), ("hear_no_evil", "🙉"),
         ("speak_no_evil", "🙊"), ("shrug", "🤷"), ("man_shrugging", "🤷‍♂️"), ("woman_shrugging", "🤷‍♀️"),
+        ("man_in_tuxedo", "🤵‍♂️"),  // Unicode gives this name to 🤵, which is now person_in_tuxedo
         ("facepalm", "🤦"), ("+1", "👍"), ("thumbsup", "👍"), ("thumbs_up", "👍"), ("-1", "👎"),
         ("thumbsdown", "👎"), ("thumbs_down", "👎"), ("ok_hand", "👌"), ("clap", "👏"), ("wave", "👋"),
         ("raised_hands", "🙌"), ("pray", "🙏"), ("muscle", "💪"), ("point_up", "☝️"), ("point_down", "👇"),

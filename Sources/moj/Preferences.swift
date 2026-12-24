@@ -8,6 +8,7 @@ enum PrefKey {
     static let autoReplaceClosing = "autoReplaceClosing"
     static let usePaste = "usePaste"
     static let excludedApps = "excludedApps"
+    static let skinTone = "skinTone"
 }
 
 /// Thin typed wrapper over UserDefaults; SwiftUI views bind the same keys with @AppStorage.
@@ -26,6 +27,7 @@ enum Preferences {
             PrefKey.autoReplaceClosing: true,
             PrefKey.usePaste: false,
             PrefKey.excludedApps: defaultExcluded.joined(separator: "\n"),
+            PrefKey.skinTone: SkinTone.none.rawValue,
         ])
     }
 
@@ -40,6 +42,7 @@ enum Preferences {
     static var minChars: Int { max(1, d.integer(forKey: PrefKey.minChars)) }
     static var autoReplaceClosing: Bool { d.bool(forKey: PrefKey.autoReplaceClosing) }
     static var usePaste: Bool { d.bool(forKey: PrefKey.usePaste) }
+    static var skinTone: SkinTone { d.string(forKey: PrefKey.skinTone).flatMap(SkinTone.init) ?? .none }
     static var excludedApps: [String] {
         (d.string(forKey: PrefKey.excludedApps) ?? "")
             .split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }

@@ -299,6 +299,7 @@ private enum AppInfo {
 // MARK: - Emoji
 
 private struct EmojiSettings: View {
+    @AppStorage(PrefKey.skinTone) private var skinTone = SkinTone.none
     @State private var frequent = EmojiStore.shared.frequentlyUsed
     @State private var search = ""
     @State private var copied: String?
@@ -309,6 +310,18 @@ private struct EmojiSettings: View {
 
     var body: some View {
         Form {
+            Section {
+                Picker(selection: $skinTone) {
+                    ForEach(SkinTone.allCases) { tone in
+                        Text(tone.apply(to: "👋")).tag(tone)
+                    }
+                } label: {
+                    Text("Skin tone")
+                    Text("Used for every emoji that has one.")
+                }
+                .pickerStyle(.segmented)
+            }
+
             Section {
                 if frequent.isEmpty {
                     Text("Emoji you pick show up here, and move up the suggestions.")
@@ -353,7 +366,7 @@ private struct EmojiSettings: View {
             }
         }
         .formStyle(.grouped)
-        .frame(height: 440)
+        .frame(height: 510)
         .onAppear { frequent = EmojiStore.shared.frequentlyUsed }
     }
 }
@@ -361,16 +374,18 @@ private struct EmojiSettings: View {
 private struct EmojiGrid: View {
     let emoji: [Emoji]
     @Binding var copied: String?
+    @AppStorage(PrefKey.skinTone) private var skinTone = SkinTone.none
 
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 8), spacing: 4) {
             ForEach(emoji) { item in
+                let char = skinTone.apply(to: item.char)
                 Button {
                     NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(item.char, forType: .string)
-                    copied = "\(item.char)  \(Preferences.trigger)\(item.shortcode)\(Preferences.trigger)"
+                    NSPasteboard.general.setString(char, forType: .string)
+                    copied = "\(char)  \(Preferences.trigger)\(item.shortcode)\(Preferences.trigger)"
                 } label: {
-                    Text(item.char)
+                    Text(char)
                         .font(.system(size: 24))
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .contentShape(Rectangle())

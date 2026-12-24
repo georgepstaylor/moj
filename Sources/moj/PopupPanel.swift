@@ -51,6 +51,7 @@ final class PopupPanel: NSPanel {
 
 struct PopupView: View {
     @ObservedObject var model: PopupModel
+    @AppStorage(PrefKey.skinTone) private var skinTone = SkinTone.none
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -62,7 +63,7 @@ struct PopupView: View {
 
             ForEach(Array(model.results.enumerated()), id: \.element.id) { index, emoji in
                 HStack(spacing: 10) {
-                    Text(emoji.char).font(.system(size: 18))
+                    Text(skinTone.apply(to: emoji.char)).font(.system(size: 18))
                         .frame(width: 24)
                     Text(":\(emoji.shortcode):")
                         .font(.system(size: 13))
